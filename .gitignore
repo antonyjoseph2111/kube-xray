@@ -1,0 +1,8 @@
+dist
+node_modules
+coverage
+*.log
+*.tmp
+cluster-state*.yaml
+*kubeconfig*.yaml
+.env

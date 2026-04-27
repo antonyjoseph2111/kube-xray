@@ -1,0 +1,60 @@
+{
+  "name": "kube-xray",
+  "version": "0.1.0",
+  "description": "Reasoning-first Kubernetes failure analysis CLI",
+  "type": "module",
+  "bin": {
+    "kube-xray": "./dist/cli.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/antonyjoseph2111/kube-xray.git"
+  },
+  "bugs": {
+    "url": "https://github.com/antonyjoseph2111/kube-xray/issues"
+  },
+  "homepage": "https://github.com/antonyjoseph2111/kube-xray#readme",
+  "files": [
+    "dist",
+    "docs",
+    "fixtures",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "analyze": "tsx src/cli.ts analyze",
+    "graph": "tsx src/cli.ts graph",
+    "collect": "tsx src/cli.ts collect",
+    "stress": "tsx scripts/stress.ts",
+    "test": "vitest run",
+    "verify": "npm run build && npm test && npm run stress",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "kubernetes",
+    "debugging",
+    "cli",
+    "diagnostics",
+    "networkpolicy",
+    "ingress",
+    "sre"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^14.0.1",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.8.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.7"
+  }
+}

@@ -1,0 +1,138 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app-prod
+  labels:
+    kubernetes.io/metadata.name: app-prod
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ingress-nginx
+  labels:
+    kubernetes.io/metadata.name: ingress-nginx
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ingress-nginx-controller-7c9d4f7b6d-nx2q8
+  namespace: ingress-nginx
+  labels:
+    app.kubernetes.io/name: ingress-nginx
+    app.kubernetes.io/component: controller
+spec:
+  containers:
+    - name: controller
+      ports:
+        - name: http
+          containerPort: 80
+status:
+  phase: Running
+  podIP: 10.244.0.12
+  conditions:
+    - type: Ready
+      status: "True"
+  containerStatuses:
+    - name: controller
+      ready: true
+      restartCount: 0
+      state:
+        running: {}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: checkout-api-6f9cb8f7d5-m7x2k
+  namespace: app-prod
+  labels:
+    app: checkout-api
+    version: v2
+    tier: api
+spec:
+  containers:
+    - name: checkout-api
+      ports:
+        - name: http
+          containerPort: 8080
+      readinessProbe:
+        httpGet:
+          path: /ready
+          port: http
+status:
+  phase: Running
+  podIP: 10.244.1.44
+  conditions:
+    - type: Ready
+      status: "True"
+  containerStatuses:
+    - name: checkout-api
+      ready: true
+      restartCount: 0
+      state:
+        running: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout-api
+  namespace: app-prod
+spec:
+  selector:
+    app: checkout-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: checkout-api-6z7w9
+  namespace: app-prod
+  labels:
+    kubernetes.io/service-name: checkout-api
+addressType: IPv4
+ports:
+  - name: http
+    protocol: TCP
+    port: 8080
+endpoints:
+  - addresses:
+      - 10.244.1.44
+    conditions:
+      ready: true
+    targetRef:
+      kind: Pod
+      namespace: app-prod
+      name: checkout-api-6f9cb8f7d5-m7x2k
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: public-checkout
+  namespace: app-prod
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /checkout
+            pathType: Prefix
+            backend:
+              service:
+                name: checkout-api
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: checkout-api-default-deny
+  namespace: app-prod
+spec:
+  podSelector:
+    matchLabels:
+      app: checkout-api
+  policyTypes:
+    - Ingress
